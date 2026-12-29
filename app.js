@@ -4,12 +4,25 @@ const store = {
   set(k, v) { try { localStorage.setItem("st_" + k, JSON.stringify(v)); } catch {} }
 };
 
+let lang = store.get("lang", "uz");
 let level = store.get("level", "beginner");
 let known = store.get("known", {});   // { "beginner:apple": true }
 let wi = 0;                            // joriy kartochka
 
 const $ = (id) => document.getElementById(id);
 const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const t = () => UI[lang];
+// { uz, ru, en } obyektidan joriy tildagisini oladi; oddiy matn bo'lsa o'zini qaytaradi
+const L = (v) => (v && typeof v === "object" ? v[lang] ?? v.uz : v);
+
+// So'z tarjimasi: o'zbek → o'zbekcha, rus → ruscha, ingliz → ikkalasi
+function wordTr([, uz, ru]) {
+  return lang === "uz" ? uz : lang === "ru" ? ru : `${uz} · ${ru}`;
+}
+// Misol tarjimasi: [en, uz, ru]
+function exTr([, uz, ru]) {
+  return lang === "uz" ? uz : lang === "ru" ? ru : `${uz} · ${ru}`;
+}
 
 // ---------- navigatsiya ----------
 function go(page) {
@@ -19,9 +32,29 @@ function go(page) {
   window.scrollTo(0, 0);
 }
 document.addEventListener("click", (e) => {
-  const t = e.target.closest("[data-go]");
-  if (t) { e.preventDefault(); go(t.dataset.go); }
+  const g = e.target.closest("[data-go]");
+  if (g) { e.preventDefault(); go(g.dataset.go); return; }
+  const l = e.target.closest("[data-lang]");
+  if (l) setLang(l.dataset.lang);
 });
+
+// ---------- til ----------
+function setLang(v) {
+  if (!UI[v]) return;
+  lang = v;
+  store.set("lang", lang);
+  renderAll();
+  if (qs.length) renderQ();
+}
+
+function renderStatic() {
+  document.documentElement.lang = lang;
+  document.querySelectorAll("[data-t]").forEach((el) => {
+    const v = t()[el.dataset.t];
+    if (typeof v === "string") el.textContent = v;
+  });
+  document.querySelectorAll("#langSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+}
 
 // ---------- daraja ----------
 $("levelSelect").value = level;
@@ -29,10 +62,12 @@ $("levelSelect").addEventListener("change", (e) => {
   level = e.target.value;
   store.set("level", level);
   wi = 0;
+  qs = [];
   renderAll();
 });
 
 function renderAll() {
+  renderStatic();
   ["wordsLevel", "grammarLevel", "quizLevel"].forEach((id) => ($(id).textContent = LEVELS[level]));
   renderWord();
   renderWordList();
@@ -45,26 +80,27 @@ function renderStat() {
   const k = WORDS[level].filter((w) => known[level + ":" + w[0]]).length;
   const best = store.get("best_" + level, null);
   $("homeStat").textContent =
-    `${LEVELS[level]}: ${k} / ${total} so'z o'rganildi` + (best !== null ? ` · eng yaxshi test natijasi: ${best} / 10` : "");
+    `${LEVELS[level]}: ${t().learned(k, total)}` + (best !== null ? ` · ${t().best_score(best)}` : "");
 }
 
 // ---------- lug'at ----------
 function renderWord() {
   const list = WORDS[level];
-  const [w, tr, ex] = list[wi];
-  $("fWord").textContent = w;
-  $("fEx").textContent = ex;
-  $("fTr").textContent = tr;
+  const w = list[wi];
+  const isKnown = !!known[level + ":" + w[0]];
+  $("fWord").textContent = w[0];
+  $("fEx").textContent = w[3];
+  $("fTr").textContent = wordTr(w);
   $("flash").classList.remove("open");
-  $("flash").classList.toggle("known", !!known[level + ":" + w]);
+  $("flash").classList.toggle("known", isKnown);
   $("wCount").textContent = `${wi + 1} / ${list.length}`;
-  $("knowW").textContent = known[level + ":" + w] ? "↺ Qayta o'rganish" : "✓ Bilaman";
+  $("knowW").textContent = isKnown ? t().unknow : t().know;
 }
 
 function renderWordList() {
   $("wordList").innerHTML = WORDS[level]
-    .map(([w, tr, ex]) =>
-      `<tr><td class="${known[level + ":" + w] ? "ok" : ""}">${esc(w)}</td><td>${esc(tr)}</td><td class="hint">${esc(ex)}</td></tr>`)
+    .map((w) =>
+      `<tr><td class="${known[level + ":" + w[0]] ? "ok" : ""}">${esc(w[0])}</td><td>${esc(wordTr(w))}</td><td class="hint">${esc(w[3])}</td></tr>`)
     .join("");
 }
 
@@ -92,18 +128,19 @@ $("knowW").addEventListener("click", () => {
 
 // ---------- grammatika ----------
 function renderLessons() {
+  const open = [...document.querySelectorAll("#lessons details")].map((d) => d.open);
   $("lessons").innerHTML = LESSONS[level]
     .map((l, i) => `
-      <details ${i === 0 ? "open" : ""}>
+      <details ${(open.length ? open[i] : i === 0) ? "open" : ""}>
         <summary>${esc(l.title)}</summary>
-        <p>${l.text}</p>
-        <div class="ex">${l.examples.map(([en, uz]) => `<div>${esc(en)}</div><div class="tr">${esc(uz)}</div>`).join("")}</div>
+        <p>${L(l.text)}</p>
+        <div class="ex">${l.examples.map((ex) => `<div>${esc(ex[0])}</div><div class="tr">${esc(exTr(ex))}</div>`).join("")}</div>
       </details>`)
     .join("");
 }
 
 // ---------- test ----------
-let qs = [], qi = 0, score = 0;
+let qs = [], qi = 0, score = 0, picked = null;
 
 function shuffle(a) {
   a = a.slice();
@@ -115,46 +152,52 @@ function startQuiz() {
   qs = shuffle(QUIZ[level]);
   qi = 0;
   score = 0;
+  picked = null;
   renderQ();
 }
 
 function renderQ() {
-  if (qi >= qs.length) return renderResult();
-  const [q, opts, right] = qs[qi];
+  if (qi >= qs.length) return renderResult(false);
+  const [q, opts, right, why] = qs[qi];
   $("quizBox").innerHTML = `
     <div class="q">
-      <div class="q-top"><span>Savol ${qi + 1} / ${qs.length}</span><span>To'g'ri: ${score}</span></div>
+      <div class="q-top"><span>${t().question(qi + 1, qs.length)}</span><span>${t().correct_cnt(score)}</span></div>
       <div class="bar"><i style="width:${(qi / qs.length) * 100}%"></i></div>
-      <div class="q-text">${esc(q)}</div>
+      <div class="q-text">${esc(L(q))}</div>
       <div class="opts">${opts.map((o, i) => `<button data-i="${i}">${esc(o)}</button>`).join("")}</div>
       <div id="qAfter"></div>
     </div>`;
-  $("quizBox").querySelectorAll(".opts button").forEach((b) =>
-    b.addEventListener("click", () => answer(+b.dataset.i, right)));
+  const btns = $("quizBox").querySelectorAll(".opts button");
+  if (picked !== null) return showAnswer(btns, right, why);
+  btns.forEach((b) => b.addEventListener("click", () => {
+    picked = +b.dataset.i;
+    if (picked === right) score++;
+    renderQ();
+  }));
 }
 
-function answer(i, right) {
-  const btns = $("quizBox").querySelectorAll(".opts button");
+function showAnswer(btns, right, why) {
   btns.forEach((b) => (b.disabled = true));
   btns[right].classList.add("right");
-  if (i === right) score++; else btns[i].classList.add("wrong");
+  if (picked !== right) btns[picked].classList.add("wrong");
   $("qAfter").innerHTML = `
-    <div class="explain">${i === right ? "✅ To'g'ri!" : "❌ Noto'g'ri."} ${esc(qs[qi][3])}</div>
-    <div class="q-next"><button class="btn primary" id="qNext">${qi + 1 < qs.length ? "Keyingi savol →" : "Natijani ko'rish"}</button></div>`;
-  $("qNext").addEventListener("click", () => { qi++; renderQ(); });
+    <div class="explain">${picked === right ? t().right : t().wrong} ${esc(L(why))}</div>
+    <div class="q-next"><button class="btn primary" id="qNext">${qi + 1 < qs.length ? t().next_q : t().see_result}</button></div>`;
+  $("qNext").addEventListener("click", () => { qi++; picked = null; renderQ(); });
 }
 
 function renderResult() {
   const best = Math.max(score, store.get("best_" + level, 0));
   store.set("best_" + level, best);
   renderStat();
-  const msg = score >= 9 ? "Ajoyib! 🌟" : score >= 7 ? "Juda yaxshi! 👏" : score >= 5 ? "Yomon emas, davom eting! 💪" : "Grammatika bo'limini yana bir ko'rib chiqing 📘";
+  const m = t().msgs;
+  const msg = score >= 9 ? m[3] : score >= 7 ? m[2] : score >= 5 ? m[1] : m[0];
   $("quizBox").innerHTML = `
     <div class="q result">
       <div class="score">${score} / ${qs.length}</div>
       <p>${msg}</p>
-      <p class="hint">Eng yaxshi natijangiz: ${best} / ${qs.length}</p>
-      <button class="btn primary" id="qAgain">Qaytadan boshlash</button>
+      <p class="hint">${t().best(best, qs.length)}</p>
+      <button class="btn primary" id="qAgain">${t().again}</button>
     </div>`;
   $("qAgain").addEventListener("click", startQuiz);
 }

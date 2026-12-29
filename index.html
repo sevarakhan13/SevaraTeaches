@@ -11,11 +11,16 @@
     <div class="wrap top-inner">
       <a class="logo" href="#" data-go="home">Sevara<span>Teaches</span></a>
       <nav class="tabs">
-        <button data-go="home" class="active">Bosh sahifa</button>
-        <button data-go="words">Lug'at</button>
-        <button data-go="grammar">Grammatika</button>
-        <button data-go="quiz">Test</button>
+        <button data-go="home" class="active" data-t="nav_home"></button>
+        <button data-go="words" data-t="nav_words"></button>
+        <button data-go="grammar" data-t="nav_grammar"></button>
+        <button data-go="quiz" data-t="nav_quiz"></button>
       </nav>
+      <div class="lang" id="langSwitch">
+        <button data-lang="uz" title="O'zbek">UZ</button>
+        <button data-lang="en" title="English">EN</button>
+        <button data-lang="ru" title="Русский">RU</button>
+      </div>
     </div>
   </header>
 
@@ -23,10 +28,10 @@
     <!-- HOME -->
     <section id="home" class="page active">
       <div class="hero">
-        <h1>Ingliz tilini har kuni bir oz o'rganamiz</h1>
-        <p>So'zlarni yodlang, grammatikani tushuning, o'zingizni test bilan tekshiring.</p>
+        <h1 data-t="hero_title"></h1>
+        <p data-t="hero_sub"></p>
         <div class="level-pick">
-          <span>Darajangiz:</span>
+          <span data-t="level_label"></span>
           <select id="levelSelect">
             <option value="beginner">Beginner (A1)</option>
             <option value="elementary">Elementary (A2)</option>
@@ -36,16 +41,16 @@
       </div>
       <div class="cards">
         <button class="card" data-go="words">
-          <b>Lug'at</b>
-          <span>Kartochkalar, tarjima va talaffuz</span>
+          <b data-t="nav_words"></b>
+          <span data-t="card_words"></span>
         </button>
         <button class="card" data-go="grammar">
-          <b>Grammatika</b>
-          <span>Qisqa qoidalar va misollar</span>
+          <b data-t="nav_grammar"></b>
+          <span data-t="card_grammar"></span>
         </button>
         <button class="card" data-go="quiz">
-          <b>Test</b>
-          <span>10 ta savol, natija darhol</span>
+          <b data-t="nav_quiz"></b>
+          <span data-t="card_quiz"></span>
         </button>
       </div>
       <p class="stat" id="homeStat"></p>
@@ -53,8 +58,8 @@
 
     <!-- WORDS -->
     <section id="words" class="page">
-      <h2>Lug'at <small id="wordsLevel"></small></h2>
-      <p class="hint">Kartochkani bosing — tarjimasi chiqadi. 🔊 tugmasi so'zni o'qib beradi.</p>
+      <h2><span data-t="nav_words"></span> <small id="wordsLevel"></small></h2>
+      <p class="hint" data-t="words_hint"></p>
       <div class="flash" id="flash">
         <div class="flash-face">
           <div class="flash-word" id="fWord"></div>
@@ -63,31 +68,32 @@
         </div>
       </div>
       <div class="flash-ctrl">
-        <button id="prevW">← Oldingi</button>
-        <button id="sayW">🔊 Tinglash</button>
+        <button id="prevW" data-t="prev"></button>
+        <button id="sayW" data-t="listen"></button>
         <span id="wCount"></span>
-        <button id="knowW">✓ Bilaman</button>
-        <button id="nextW">Keyingi →</button>
+        <button id="knowW"></button>
+        <button id="nextW" data-t="next"></button>
       </div>
-      <h3>Barcha so'zlar</h3>
+      <h3 data-t="all_words"></h3>
       <table class="list" id="wordList"></table>
     </section>
 
     <!-- GRAMMAR -->
     <section id="grammar" class="page">
-      <h2>Grammatika <small id="grammarLevel"></small></h2>
+      <h2><span data-t="nav_grammar"></span> <small id="grammarLevel"></small></h2>
       <div id="lessons"></div>
     </section>
 
     <!-- QUIZ -->
     <section id="quiz" class="page">
-      <h2>Test <small id="quizLevel"></small></h2>
+      <h2><span data-t="nav_quiz"></span> <small id="quizLevel"></small></h2>
       <div id="quizBox"></div>
     </section>
   </main>
 
-  <footer class="wrap foot">© Sevara Teaches · Ingliz tili o'quvchilari uchun</footer>
+  <footer class="wrap foot" data-t="footer"></footer>
 
+  <script src="i18n.js"></script>
   <script src="data.js"></script>
   <script src="app.js"></script>
 </body>
