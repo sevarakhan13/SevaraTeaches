@@ -1,13 +1,13 @@
 :root {
-  --bg: #f7f5f0;
+  --bg: #f6f6ec;
   --paper: #ffffff;
   --ink: #1f2933;
   --muted: #6b7280;
-  --accent: #2f6f5e;
-  --accent-soft: #e3efe9;
+  --accent: #6f7f2f;
+  --accent-soft: #edf0d8;
   --good: #2f8f4e;
   --bad: #c2410c;
-  --line: #e5e1d8;
+  --line: #e2e3cf;
 }
 * { box-sizing: border-box; }
 body {
@@ -29,10 +29,45 @@ button { font: inherit; cursor: pointer; }
 .tabs button { border: 0; background: none; padding: 8px 12px; border-radius: 8px; color: var(--muted); }
 .tabs button.active, .tabs button:hover { background: var(--accent-soft); color: var(--accent); }
 
-.lang { display: flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden; }
-.lang button { border: 0; background: var(--paper); padding: 6px 10px; font-size: .85rem; font-weight: 600; color: var(--muted); }
-.lang button + button { border-left: 1px solid var(--line); }
-.lang button.active { background: var(--accent); color: #fff; }
+/* til tugmalari: tanlangan til ostida silliq siljiydigan "pill" */
+.lang { position: relative; display: flex; background: var(--bg); border: 1px solid var(--line); border-radius: 999px; padding: 3px; }
+.lang-pill {
+  position: absolute; top: 3px; bottom: 3px; left: 0; width: 0;
+  background: var(--accent); border-radius: 999px;
+  box-shadow: 0 2px 6px rgba(111, 127, 47, .35);
+  transition: transform .45s cubic-bezier(.65, 0, .35, 1), width .45s cubic-bezier(.65, 0, .35, 1);
+}
+.lang button {
+  position: relative; z-index: 1; border: 0; background: none;
+  padding: 6px 12px; font-size: .85rem; font-weight: 600; color: var(--muted);
+  border-radius: 999px; transition: color .35s ease;
+}
+.lang button.active { color: #fff; }
+.lang button:hover:not(.active) { color: var(--ink); }
+
+/* til almashganda matnlar silliq yo'qolib, qayta paydo bo'ladi */
+.i18n-fade { transition: opacity .32s ease, transform .32s ease, filter .32s ease; }
+body.lang-out .i18n-fade { opacity: 0; transform: translateY(8px); filter: blur(3px); }
+body.lang-in .i18n-fade { transition-duration: .45s; }
+
+/* sahifalar almashganda yumshoq paydo bo'lish */
+@keyframes pageIn { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
+.page.active { animation: pageIn .45s cubic-bezier(.2, .7, .2, 1); }
+
+/* kartochka va bloklar ketma-ket paydo bo'ladi */
+@keyframes riseIn { from { opacity: 0; transform: translateY(10px) scale(.98); } to { opacity: 1; transform: none; } }
+.page.active .card, .page.active details { animation: riseIn .5s cubic-bezier(.2, .7, .2, 1) both; }
+.page.active .card:nth-child(2), .page.active details:nth-child(2) { animation-delay: .07s; }
+.page.active .card:nth-child(3), .page.active details:nth-child(3) { animation-delay: .14s; }
+.page.active details:nth-child(4) { animation-delay: .21s; }
+
+/* kartochkadagi tarjima silliq chiqadi */
+.flash { transition: border-color .3s ease, transform .2s ease; }
+.flash:active { transform: scale(.985); }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
 
 /* pages */
 .page { display: none; padding: 28px 0 40px; }
@@ -57,8 +92,8 @@ select { font: inherit; padding: 8px 10px; border-radius: 8px; border: 1px solid
 .flash { background: var(--paper); border: 1px solid var(--line); border-radius: 18px; min-height: 210px; display: flex; align-items: center; justify-content: center; text-align: center; padding: 24px; cursor: pointer; user-select: none; }
 .flash-word { font-size: 2.2rem; font-weight: 700; }
 .flash-ex { color: var(--muted); font-style: italic; margin-top: 6px; }
-.flash-tr { margin-top: 14px; font-size: 1.3rem; color: var(--accent); font-weight: 600; visibility: hidden; }
-.flash.open .flash-tr { visibility: visible; }
+.flash-tr { margin-top: 14px; font-size: 1.3rem; color: var(--accent); font-weight: 600; opacity: 0; transform: translateY(6px); transition: opacity .35s ease, transform .35s ease; }
+.flash.open .flash-tr { opacity: 1; transform: none; }
 .flash.known { border-color: var(--good); }
 .flash-ctrl { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 8px; margin: 14px 0 26px; }
 .flash-ctrl button, .btn { border: 1px solid var(--line); background: var(--paper); padding: 9px 14px; border-radius: 10px; }

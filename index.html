@@ -4,19 +4,20 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Sevara Teaches — English</title>
-  <link rel="stylesheet" href="style.css?v=2">
+  <link rel="stylesheet" href="style.css?v=3">
 </head>
 <body>
   <header class="top">
     <div class="wrap top-inner">
       <a class="logo" href="#" data-go="home">Sevara<span>Teaches</span></a>
-      <nav class="tabs">
+      <nav class="tabs i18n-fade">
         <button data-go="home" class="active" data-t="nav_home"></button>
         <button data-go="words" data-t="nav_words"></button>
         <button data-go="grammar" data-t="nav_grammar"></button>
         <button data-go="quiz" data-t="nav_quiz"></button>
       </nav>
       <div class="lang" id="langSwitch">
+        <span class="lang-pill" id="langPill"></span>
         <button data-lang="uz" title="O'zbek">UZ</button>
         <button data-lang="en" title="English">EN</button>
         <button data-lang="ru" title="Русский">RU</button>
@@ -24,7 +25,7 @@
     </div>
   </header>
 
-  <main class="wrap">
+  <main class="wrap i18n-fade">
     <!-- HOME -->
     <section id="home" class="page active">
       <div class="hero">
@@ -91,10 +92,10 @@
     </section>
   </main>
 
-  <footer class="wrap foot" data-t="footer"></footer>
+  <footer class="wrap foot i18n-fade" data-t="footer"></footer>
 
-  <script src="i18n.js?v=2"></script>
-  <script src="data.js?v=2"></script>
-  <script src="app.js?v=2"></script>
+  <script src="i18n.js?v=3"></script>
+  <script src="data.js?v=3"></script>
+  <script src="app.js?v=3"></script>
 </body>
 </html>

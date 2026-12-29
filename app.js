@@ -39,13 +39,47 @@ document.addEventListener("click", (e) => {
 });
 
 // ---------- til ----------
-function setLang(v) {
-  if (!UI[v]) return;
+let switching = false;
+const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+const wait = (ms) => new Promise((r) => setTimeout(r, ms));
+
+async function setLang(v) {
+  if (!UI[v] || v === lang) return;
   lang = v;
   store.set("lang", lang);
-  renderAll();
-  if (qs.length) renderQ();
+  movePill();                                   // pill darhol siljiy boshlaydi
+  if (switching) return;                        // tez-tez bosilsa: oxirgi tanlangan til ko'rsatiladi
+  switching = true;
+  let shown;
+  do {
+    if (!reduceMotion) {
+      document.body.classList.remove("lang-in");
+      document.body.classList.add("lang-out");    // 1) matnlar sekin yo'qoladi
+      await wait(320);
+    }
+    shown = lang;
+    renderAll();                                  // 2) yangi tilga almashtiriladi (eng oxirgi tanlov)
+    if (qs.length) renderQ();
+    if (!reduceMotion) {
+      document.body.classList.add("lang-in");
+      document.body.classList.remove("lang-out"); // 3) matnlar sekin qaytib chiqadi
+      await wait(450);
+      document.body.classList.remove("lang-in");
+    }
+  } while (shown !== lang);                       // animatsiya paytida boshqa til tanlangan bo'lsa, unga ham o'tadi
+  switching = false;
 }
+
+// Tanlangan til tugmasi ostidagi "pill"ni joyiga siljitadi
+function movePill() {
+  const btn = document.querySelector(`#langSwitch button[data-lang="${lang}"]`);
+  const pill = $("langPill");
+  if (!btn || !pill) return;
+  pill.style.width = btn.offsetWidth + "px";
+  pill.style.transform = `translateX(${btn.offsetLeft}px)`;
+  document.querySelectorAll("#langSwitch button").forEach((b) => b.classList.toggle("active", b === btn));
+}
+window.addEventListener("resize", movePill);
 
 function renderStatic() {
   document.documentElement.lang = lang;
@@ -53,7 +87,7 @@ function renderStatic() {
     const v = t()[el.dataset.t];
     if (typeof v === "string") el.textContent = v;
   });
-  document.querySelectorAll("#langSwitch button").forEach((b) => b.classList.toggle("active", b.dataset.lang === lang));
+  movePill();
 }
 
 // ---------- daraja ----------
@@ -90,8 +124,12 @@ function renderWord() {
   const isKnown = !!known[level + ":" + w[0]];
   $("fWord").textContent = w[0];
   $("fEx").textContent = w[3];
-  $("fTr").textContent = wordTr(w);
+  // yangi so'zga o'tganda tarjima animatsiyasiz yashirinadi (javob ko'rinib qolmasligi uchun)
+  $("fTr").style.transition = "none";
   $("flash").classList.remove("open");
+  $("fTr").textContent = wordTr(w);
+  void $("fTr").offsetWidth;
+  $("fTr").style.transition = "";
   $("flash").classList.toggle("known", isKnown);
   $("wCount").textContent = `${wi + 1} / ${list.length}`;
   $("knowW").textContent = isKnown ? t().unknow : t().know;
