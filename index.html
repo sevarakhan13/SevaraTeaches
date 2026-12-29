@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sevara Teaches — English</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-inner">
+      <a class="logo" href="#" data-go="home">Sevara<span>Teaches</span></a>
+      <nav class="tabs">
+        <button data-go="home" class="active">Bosh sahifa</button>
+        <button data-go="words">Lug'at</button>
+        <button data-go="grammar">Grammatika</button>
+        <button data-go="quiz">Test</button>
+      </nav>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <!-- HOME -->
+    <section id="home" class="page active">
+      <div class="hero">
+        <h1>Ingliz tilini har kuni bir oz o'rganamiz</h1>
+        <p>So'zlarni yodlang, grammatikani tushuning, o'zingizni test bilan tekshiring.</p>
+        <div class="level-pick">
+          <span>Darajangiz:</span>
+          <select id="levelSelect">
+            <option value="beginner">Beginner (A1)</option>
+            <option value="elementary">Elementary (A2)</option>
+            <option value="intermediate">Intermediate (B1)</option>
+          </select>
+        </div>
+      </div>
+      <div class="cards">
+        <button class="card" data-go="words">
+          <b>Lug'at</b>
+          <span>Kartochkalar, tarjima va talaffuz</span>
+        </button>
+        <button class="card" data-go="grammar">
+          <b>Grammatika</b>
+          <span>Qisqa qoidalar va misollar</span>
+        </button>
+        <button class="card" data-go="quiz">
+          <b>Test</b>
+          <span>10 ta savol, natija darhol</span>
+        </button>
+      </div>
+      <p class="stat" id="homeStat"></p>
+    </section>
+
+    <!-- WORDS -->
+    <section id="words" class="page">
+      <h2>Lug'at <small id="wordsLevel"></small></h2>
+      <p class="hint">Kartochkani bosing — tarjimasi chiqadi. 🔊 tugmasi so'zni o'qib beradi.</p>
+      <div class="flash" id="flash">
+        <div class="flash-face">
+          <div class="flash-word" id="fWord"></div>
+          <div class="flash-ex" id="fEx"></div>
+          <div class="flash-tr" id="fTr"></div>
+        </div>
+      </div>
+      <div class="flash-ctrl">
+        <button id="prevW">← Oldingi</button>
+        <button id="sayW">🔊 Tinglash</button>
+        <span id="wCount"></span>
+        <button id="knowW">✓ Bilaman</button>
+        <button id="nextW">Keyingi →</button>
+      </div>
+      <h3>Barcha so'zlar</h3>
+      <table class="list" id="wordList"></table>
+    </section>
+
+    <!-- GRAMMAR -->
+    <section id="grammar" class="page">
+      <h2>Grammatika <small id="grammarLevel"></small></h2>
+      <div id="lessons"></div>
+    </section>
+
+    <!-- QUIZ -->
+    <section id="quiz" class="page">
+      <h2>Test <small id="quizLevel"></small></h2>
+      <div id="quizBox"></div>
+    </section>
+  </main>
+
+  <footer class="wrap foot">© Sevara Teaches · Ingliz tili o'quvchilari uchun</footer>
+
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
